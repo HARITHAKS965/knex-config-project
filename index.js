@@ -1,30 +1,17 @@
-// index.js
-const repo = require('./repository');
+const express = require("express");
+const app = express();
 
-async function run() {
-  try {
-    // Insert a new config row
-    await repo.insert('site_name', 'My App', true);
-    console.log('Inserted new config.');
+// Middleware to parse JSON
+app.use(express.json());
 
-    // Read all rows
-    const allRows = await repo.readAll();
-    console.log('All rows:', allRows);
+// ✅ Import config routes
+const configRoutes = require("./routes/configroutes");
 
-    // Find by Id (example: Id = 1)
-    const row = await repo.findById(1);
-    console.log('Row with Id 1:', row);
+// ✅ Use config routes
+app.use("/configs", configRoutes);
 
-    // Update IsActive for Id = 1
-    await repo.setIsActive(1, false);
-    const updatedRow = await repo.findById(1);
-    console.log('Updated row (IsActive = false):', updatedRow);
-
-  } catch (error) {
-    console.error('Error:', error);
-  } finally {
-    process.exit();
-  }
-}
-
-run();
+// Start server
+const PORT = 3000;
+app.listen(PORT, () => {
+  console.log(`Server running at http://localhost:${PORT}`);
+});
