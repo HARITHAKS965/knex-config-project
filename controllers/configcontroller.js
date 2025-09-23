@@ -1,37 +1,23 @@
-const repository = require("../Repository");
+const knex = require('../knexfile'); // or your knex instance
 
-exports.getAllConfigs = async (req, res) => {
+// Get all users with total likes
+const getUsersWithLikes = async (req, res) => {
   try {
-    const data = await repository.readAll();
-    res.json(data);
+    const result = await knex('users')
+      .leftJoin('likes', 'users.id', 'likes.user_id')
+      .groupBy('users.id', 'users.name', 'users.email')
+      .select(
+        'users.id',
+        'users.name',
+        'users.email',
+        knex.raw('COUNT(likes.id) AS total_likes')
+      );
+
+    res.status(200).json(result);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error(err);
+    res.status(500).json({ error: 'Something went wrong' });
   }
 };
 
-exports.getConfigById = async (req, res) => {
-  try {
-    const data = await repository.findById(req.params.id);
-    res.json(data);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-};
-
-exports.createConfig = async (req, res) => {
-  try {
-    const result = await repository.insert(req.body);
-    res.json({ message: "Config inserted", result });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-};
-
-exports.updateIsActive = async (req, res) => {
-  try {
-    const result = await repository.setIsActive(req.params.id, req.body.isActive);
-    res.json({ message: "isActive updated", result });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-};
+module.exports = { getUsersWithLikes };
